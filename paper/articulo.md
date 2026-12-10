@@ -31,8 +31,10 @@ Se discute de forma crítica la **idoneidad del modelo de Kuramoto** para coloni
 murciélagos: la evidencia empírica apunta a evitación e inhibición temporal más que a
 sincronización de fase, por lo que Kuramoto se presenta como línea base y modelo de juguete,
 no como modelo mecanicista. Como extensión se conecta el problema con las **interacciones de
-orden superior** (Muolo et al., *Chaos* 2026), que capturan el jamming como un fenómeno de
-grupo y no de a pares.
+orden superior** sobre hipergrafos (Muolo, Nakao y Coraggio, *Chaos* 36:113106, 2026), cuyo
+resultado no monótono —un acoplamiento de grupo débil maximiza la sincronización y uno fuerte
+induce estados de dos clústeres— captura el jamming como un fenómeno de grupo, no de a pares,
+y ofrece hipótesis contrastables para la colonia.
 
 > **Nota de alcance.** El acoplamiento $K$ no está medido en la literatura y se trata como
 > parámetro libre; los resultados que dependen de él son un **análisis de sensibilidad**,
@@ -457,45 +459,80 @@ frecuencia: dos pulsos que por separado no interferirían pueden, juntos, satura
 de escucha. Ese es exactamente el tipo de efecto que las **interacciones de orden superior**
 —tríadas, tétradas, grupos— capturan y las de a pares no.
 
-### 6.2 Conexión con Muolo et al. (Chaos, 2026)
+### 6.2 El modelo de Kuramoto de orden superior (Muolo, Nakao y Coraggio, Chaos 2026)
 
-Un trabajo reciente de Muolo et al. (2026), publicado en *Chaos: An Interdisciplinary
-Journal of Nonlinear Science*, estudia precisamente el efecto de las interacciones de orden
-superior sobre la sincronización en el modelo de Kuramoto, definido sobre **hipergrafos**.
-Su hallazgo central es que el efecto es **no monótono**: partiendo de condiciones iniciales
-incoherentes, el grado de sincronización alcanzado se **maximiza con un acoplamiento de orden
-superior pequeño pero no nulo** —las interacciones de grupo *débiles* favorecen la
-sincronización cuando se suman a las de a pares, mientras que las *fuertes* la perjudican.
-Además, bajo un presupuesto limitado de acoplamiento, una **asignación mixta** (de a pares +
-orden superior) sincroniza mejor que cualquiera de los dos tipos por separado.
+Muolo, Nakao y Coraggio (2026), en *Chaos: An Interdisciplinary Journal of Nonlinear
+Science*, estudian el efecto de las interacciones de orden superior sobre la sincronización
+en el modelo de Kuramoto definido sobre **hipergrafos** (donde una arista puede conectar a
+más de dos nodos: una tríada es una interacción de tres cuerpos). Su modelo, para el
+oscilador $j$, es:
 
-Este resultado es directamente relevante para nuestro problema. El modelo de Kuramoto de dos
-subpoblaciones con acoplamiento de orden superior se escribiría, para $i\in A$:
+$$\dot{\theta}_j = \omega_j + \frac{K_1}{\langle d^{(1)}\rangle}\sum_{k} A^{(1)}_{jk}\sin(\theta_k-\theta_j) + \frac{K_2}{2\langle d^{(2)}\rangle}\sum_{k,l} A^{(2)}_{jkl}\sin(\theta_k+\theta_l-2\theta_j)$$
 
-$$\dot{\theta}_i = \omega_i + \frac{K}{N}\sum_{j}\sin(\theta_j-\theta_i) + \frac{K_2}{N^2}\sum_{j,k}\sin(2\theta_j-\theta_k-\theta_i) + u(t)$$
+donde $K_1$ es el acoplamiento de a pares (dos cuerpos), $K_2$ el de tres cuerpos, $A^{(1)}$ y
+$A^{(2)}$ son los tensores de adyacencia de primer y segundo orden, y $\langle d^{(1)}\rangle$,
+$\langle d^{(2)}\rangle$ son los grados medios. El término de tres cuerpos tiene la forma
+$\sin(\theta_k+\theta_l-2\theta_j)$ —llamada interacción $(1,1,-2)$—, que **emerge
+naturalmente de una reducción de fase** (León et al.) y no es un término añadido de forma
+ad hoc.
 
-donde $K_2$ es la intensidad del acoplamiento de orden superior (tríadas). La conexión con la
-biología es concreta:
+**Hallazgos principales del artículo:**
 
-- El término de orden superior modela que la interferencia percibida por $i$ depende de la
-  **combinación** de las señales de $j$ y $k$, no de su suma lineal.
-- El resultado no monótono de Muolo et al. sugiere una hipótesis contrastable para la
-  colonia: **un acoplamiento de grupo débil podría estabilizar un estado de coordinación
-  parcial** (ni plena sincronía ni incoherencia total) que minimice el solapamiento sin
-  requerir que todos emitan al unísono. Esto encaja mejor con lo observado (solapamientos
-  bajos, no sincronía) que el Kuramoto puramente de a pares.
-- La idea de **asignación mixta bajo presupuesto limitado** se traduce, en el contexto de
-  control, en una pregunta de diseño: dado un estímulo acústico acotado, ¿conviene actuar
-  sobre el acoplamiento de a pares, sobre el de grupo, o sobre una mezcla?
+1. **Efecto no monótono (su resultado central).** Partiendo de condiciones iniciales
+   **incoherentes**, el grado de sincronización $R$ alcanzado se **maximiza con un
+   acoplamiento de orden superior $K_2$ pequeño pero no nulo**: las interacciones de grupo
+   débiles *favorecen* la sincronización cuando se suman a las de a pares, mientras que las
+   fuertes la *perjudican*. Esto contrasta con la visión previa de que las interacciones de
+   orden superior siempre dificultan la sincronización.
+2. **No es un efecto de tamaño finito.** El resultado se mantiene en hipergrafos aleatorios
+   de 10 y 100 nodos y en un sistema global de 10 000 osciladores.
+3. **Estados de dos clústeres.** Con $K_2$ grande, $R$ cae pero el parámetro de
+   Kuramoto–Daido $R_2 = |\frac{1}{N}\sum_j e^{2i\theta_j}|$ se mantiene alto, lo que delata
+   que el sistema se organiza en **dos grupos de fase** en lugar de volverse plenamente
+   incoherente.
+4. **Mecanismo analítico.** En el límite global, un análisis de campo medio muestra que
+   $dR/dK_2|_{K_2=0} > 0$: un $K_2$ infinitesimal **comprime las fases** del clúster hacia su
+   centro, lo que explica el aumento inicial de $R$.
+5. **Asignación óptima bajo presupuesto.** Con un presupuesto fijo repartido entre aristas
+   (de a pares) y tríangulos (de tres cuerpos), la configuración óptima casi nunca es "todo a
+   uno": una **mezcla** de ambos tipos sincroniza mejor que cualquiera por separado.
 
-### 6.3 Plan de integración
+### 6.3 Relevancia para la colonia de murciélagos
+
+La conexión con nuestro problema es directa y, en varios puntos, afortunada:
+
+- **Tamaño de grupo.** El artículo justifica su elección de $N_0=10$ como un régimen
+  relevante para "grupos pequeños de individuos que coordinan sus movimientos", entre otras
+  aplicaciones. Es exactamente la escala de las colonias que nos interesan (de unos pocos a
+  unas decenas de individuos), donde además pesan las fluctuaciones de tamaño finito (H3).
+- **El término $\sin(\theta_k+\theta_l-2\theta_j)$ como modelo de jamming de grupo.** Captura
+  que la interferencia que sufre el murciélago $j$ depende de la **combinación** de las
+  señales de $k$ y $l$, no de su suma lineal: dos pulsos que por separado no interferirían
+  pueden, juntos, saturar la ventana de escucha.
+- **El estado de dos clústeres es una hipótesis biológica atractiva.** Que $R$ sea baja
+  mientras $R_2$ es alta describe una colonia que **no está sincronizada al unísono pero sí
+  organizada en grupos de fase** —una forma de coordinación parcial que podría reducir el
+  solapamiento sin requerir sincronía total. Esto encaja mejor con lo observado
+  (solapamientos bajos, no sincronía) que el Kuramoto puramente de a pares, y sugiere medir
+  $R_2$ además de $R$ en datos reales.
+- **La asignación mixta bajo presupuesto** se traduce, en clave de control, en una pregunta
+  de diseño: dado un estímulo acústico acotado, ¿conviene actuar sobre el acoplamiento de a
+  pares, sobre el de grupo, o sobre una mezcla?
+
+### 6.4 Plan de integración
 
 El paquete `kuramoto_bats` está estructurado para admitir esta extensión sin reescribir el
-núcleo: la función `phase_velocity` puede incorporar un término de orden superior adicional,
-y los experimentos de barrido (`sweep`, `sensitivity`) pueden reutilizarse para barrer $K_2$.
-Reproducir el resultado no monótono de Muolo et al. en nuestro sistema de dos subpoblaciones,
-y luego interpretarlo en clave de evitación de jamming, es la continuación natural de este
-trabajo y el principal puente con la literatura de dinámica no lineal.
+núcleo: la función `phase_velocity` puede incorporar el término de tres cuerpos
+$\sin(\theta_k+\theta_l-2\theta_j)$, el módulo `metrics` ya puede extenderse al parámetro de
+Kuramoto–Daido $R_2$, y los experimentos de barrido (`sweep`, `sensitivity`) se reutilizan
+para barrer $K_2$. Reproducir el resultado no monótono en nuestro sistema de dos
+subpoblaciones —y verificar si el estado de dos clústeres tiene correlato en la organización
+de emisiones de la colonia— es la continuación natural de este trabajo y el principal puente
+con la literatura de dinámica no lineal.
+
+> **Nota de método (de su Apéndice B).** Muolo et al. integran con Euler explícito (paso 0.05,
+> 600 unidades de tiempo) y verifican con RK4 y paso 0.005. Nuestro integrador ya es RK4, así
+> que la extensión de orden superior es compatible con su protocolo de verificación.
 
 ---
 
@@ -519,9 +556,13 @@ de forma interactiva. Los valores numéricos reportados provienen de la corrida 
 
 - Kuramoto Y. 1975. Self-entrainment of a population of coupled non-linear oscillators.
   *International Symposium on Mathematical Problems in Theoretical Physics.*
-- Muolo R, et al. 2026. When higher-order interactions enhance synchronization: the case of
-  the Kuramoto model on random hypergraphs. *Chaos: An Interdisciplinary Journal of Nonlinear
-  Science* 36(11):113106. doi:10.1063/5.0354134. (Preprint: arXiv:2508.10992.)
+- Muolo R, Nakao H, Coraggio M. 2026. When higher-order interactions enhance synchronization:
+  the case of the Kuramoto model. *Chaos: An Interdisciplinary Journal of Nonlinear Science*
+  36(11):113106. doi:10.1063/5.0354134 (CC BY 4.0; publicado 2 nov 2026; preprint
+  arXiv:2508.10992).
+- León I, Muolo R, Hata S, Nakao H. 2024. Higher-order interactions induce anomalous
+  transitions to synchrony. *Chaos* 34:013105. (Origen de la interacción de tres cuerpos
+  $\sin(\theta_k+\theta_l-2\theta_j)$ por reducción de fase.)
 
 **Ecolocalización, jamming y evitación**
 
