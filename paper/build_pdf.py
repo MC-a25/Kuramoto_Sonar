@@ -43,8 +43,10 @@ _LATEX_REPLACEMENTS = [
     (r"\\in", "in"), (r"\\quad", "   "), (r"\\,", " "),
     (r"\\!", ""), (r"\\left", ""), (r"\\right", ""),
     (r"\\langle", "<"), (r"\\rangle", ">"), (r"\\mathrm", ""),
-    (r"\\text", ""), (r"\\frac", "frac"), (r"\\dot", "d/dt "),
-    (r"\\tfrac", "frac"), (r"\\mathcal", ""),
+    (r"\\text", ""), (r"\\dot\{(.+?)\}", r"d\1/dt"), (r"\\dot", "d/dt "),
+    (r"\\tfrac\{(.+?)\}\{(.+?)\}", r"(\1)/(\2)"),
+    (r"\\frac\{(.+?)\}\{(.+?)\}", r"(\1)/(\2)"),
+    (r"\\mathcal", ""),
 ]
 
 
@@ -246,13 +248,27 @@ def parse(md_text, styles):
             flow.append(Paragraph(inline(" ".join(buf)), styles["quote"]))
             continue
 
+        # Patron que indica el inicio de un nuevo bloque (no continuacion).
+        _block_start = r"^(#{1,6}\s|[-*]\s|\d+\.\s|>|```|!\[|---+$)"
+
+        def gather_item(first_item, start_idx):
+            """Une lineas de continuacion (indentadas o no) de un item de lista."""
+            buf = [first_item]
+            j = start_idx
+            while j < n and lines[j].strip() and \
+                    not re.match(_block_start, lines[j].strip()) and \
+                    "|" not in lines[j]:
+                buf.append(lines[j].strip())
+                j += 1
+            return " ".join(buf), j
+
         # Lista con viñetas
         if re.match(r"^[-*]\s+", stripped):
             while i < n and re.match(r"^\s*[-*]\s+", lines[i]):
                 item = re.sub(r"^\s*[-*]\s+", "", lines[i])
+                item, i = gather_item(item, i + 1)
                 flow.append(Paragraph("&bull;&nbsp;&nbsp;" + inline(item),
                                       styles["bullet"]))
-                i += 1
             flow.append(Spacer(1, 3))
             continue
 
@@ -261,9 +277,9 @@ def parse(md_text, styles):
             while i < n and re.match(r"^\s*\d+\.\s+", lines[i]):
                 num = re.match(r"^\s*(\d+)\.", lines[i]).group(1)
                 item = re.sub(r"^\s*\d+\.\s+", "", lines[i])
+                item, i = gather_item(item, i + 1)
                 flow.append(Paragraph(f"{num}.&nbsp;&nbsp;" + inline(item),
                                       styles["bullet"]))
-                i += 1
             flow.append(Spacer(1, 3))
             continue
 

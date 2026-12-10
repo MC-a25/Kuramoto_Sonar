@@ -19,9 +19,42 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 
-_COL_A = "#1f77b4"
-_COL_B = "#d62728"
-_COL_TOT = "#2ca02c"
+# ---------------------------------------------------------------------------
+# Paleta sobria, estilo publicacion (tipo Chaos / AIP).
+# Tonos apagados: azul pizarra, granate apagado, verde-gris oscuro, morado-gris.
+# ---------------------------------------------------------------------------
+_COL_A = "#34506b"       # azul pizarra (subpoblacion A)
+_COL_B = "#9c3b3b"       # granate apagado (subpoblacion B)
+_COL_TOT = "#4a4a4a"     # gris oscuro (total)
+_COL_ACCENT = "#6b5b8e"  # morado-gris (coherencia / tercera serie)
+_COL_U = "#7a6a52"       # marron apagado (senal de control)
+
+
+def _apply_style():
+    """Estilo tipografico discreto y uniforme para todas las figuras."""
+    plt.rcParams.update({
+        "font.family": "serif",
+        "font.size": 10,
+        "axes.titlesize": 11,
+        "axes.labelsize": 10,
+        "axes.edgecolor": "#444444",
+        "axes.linewidth": 0.8,
+        "axes.grid": True,
+        "grid.color": "#dddddd",
+        "grid.linewidth": 0.6,
+        "grid.alpha": 0.7,
+        "legend.frameon": False,
+        "legend.fontsize": 9,
+        "xtick.color": "#444444",
+        "ytick.color": "#444444",
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "figure.dpi": 130,
+        "savefig.bbox": "tight",
+    })
+
+
+_apply_style()
 
 
 def plot_r_vs_k(sweep: dict, path: str):
@@ -38,9 +71,8 @@ def plot_r_vs_k(sweep: dict, path: str):
                  f"$\\sigma$={sweep['sigma']})")
     ax.set_ylim(-0.02, 1.02)
     ax.legend()
-    ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path
 
@@ -65,9 +97,8 @@ def plot_r_timeseries(rep: dict, path: str, title: str = "Evolucion de r(t)"):
     ax.set_title(f"{title}  ({rep['n_replicates']} replicas, IC 95%)")
     ax.set_ylim(-0.02, 1.02)
     ax.legend(loc="upper right")
-    ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path
 
@@ -87,7 +118,7 @@ def plot_scenario_comparison(comp: dict, path: str):
     ax.bar(x - 1.5 * w, ra_ss, w, label="$r_A$", color=_COL_A)
     ax.bar(x - 0.5 * w, rb_ss, w, label="$r_B$", color=_COL_B)
     ax.bar(x + 0.5 * w, r_ss, w, label="r total", color=_COL_TOT)
-    ax.bar(x + 1.5 * w, coh, w, label="coherencia A-B", color="#9467bd")
+    ax.bar(x + 1.5 * w, coh, w, label="coherencia A-B", color=_COL_ACCENT)
 
     labels = [f"{n}\n{comp[n]['coupling'].label.split(':')[1].strip()}"
               if ':' in comp[n]['coupling'].label else n for n in names]
@@ -96,10 +127,11 @@ def plot_scenario_comparison(comp: dict, path: str):
     ax.set_ylabel("valor estacionario")
     ax.set_title("Comparacion de escenarios de acoplamiento S0-S3")
     ax.set_ylim(0, 1.05)
+    ax.grid(axis="y")
+    ax.grid(axis="x", visible=False)
     ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.12))
-    ax.grid(alpha=0.3, axis="y")
     fig.tight_layout()
-    fig.savefig(path, dpi=130, bbox_inches="tight")
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
     return path
 
@@ -109,18 +141,17 @@ def plot_sensitivity_kab(sens: dict, path: str):
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     ax.plot(sens["kab"], sens["r_a_ss"], "o-", color=_COL_A, label="$r_A$")
     ax.plot(sens["kab"], sens["r_b_ss"], "s-", color=_COL_B, label="$r_B$")
-    ax.plot(sens["kab"], sens["coherence_ab"], "^-", color="#9467bd",
+    ax.plot(sens["kab"], sens["coherence_ab"], "^-", color=_COL_ACCENT,
             label="coherencia A-B")
-    ax.axvline(0.0, color="k", ls=":", lw=1)
+    ax.axvline(0.0, color="#888888", ls=":", lw=1)
     ax.set_xlabel("$K_{AB} = K_{BA}$")
     ax.set_ylabel("valor estacionario")
     ax.set_title(f"Sensibilidad a $K_{{AB}}$  ($K_{{AA}}=K_{{BB}}="
                  f"{sens['k_intra']:+.1f}$)")
     ax.set_ylim(-0.02, 1.02)
     ax.legend()
-    ax.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path
 
@@ -141,9 +172,9 @@ def plot_sensitivity_n(sens: dict, path: str):
     ax2.tick_params(axis="y", labelcolor=_COL_B)
 
     ax1.set_title("Efecto de tamano finito (H3): N pequeno -> mayor dispersion")
-    ax1.grid(alpha=0.3)
+    ax2.grid(False)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path
 
@@ -157,21 +188,20 @@ def plot_closed_loop(cl, r_ref: float, path: str):
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
     ax1.plot(t, r, color=_COL_TOT, lw=1.8, label="r(t)")
-    ax1.axhline(r_ref, color="k", ls="--", lw=1.2, label=f"referencia = {r_ref}")
+    ax1.axhline(r_ref, color="#888888", ls="--", lw=1.2,
+                label=f"referencia = {r_ref}")
     ax1.set_ylabel("r(t)")
     ax1.set_ylim(-0.02, 1.02)
     ax1.set_title(f"MPC: seguimiento  (ARX a={cl.arx.a:.3f}, b={cl.arx.b:.3f}, "
                   f"R2={cl.arx.r2:.3f}; RMSE={cl.rmse:.3f})")
     ax1.legend()
-    ax1.grid(alpha=0.3)
 
-    ax2.plot(t, u, color="#ff7f0e", lw=1.2)
+    ax2.plot(t, u, color=_COL_U, lw=1.2)
     ax2.set_xlabel("tiempo [s]")
     ax2.set_ylabel("control u(t)")
     ax2.set_title(f"Esfuerzo de control $\\int u^2 dt$ = {cl.effort:.3f}")
-    ax2.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path
 
@@ -180,24 +210,26 @@ def plot_phase_snapshot(result, step_idx: int, path: str):
     """Instantanea de las fases en el circulo unitario (A y B separadas)."""
     theta = result.theta[step_idx]
     fig, ax = plt.subplots(figsize=(5.5, 5.5), subplot_kw={"aspect": "equal"})
-    circ = plt.Circle((0, 0), 1.0, fill=False, color="gray", lw=1)
+    ax.grid(False)
+    circ = plt.Circle((0, 0), 1.0, fill=False, color="#999999", lw=1)
     ax.add_patch(circ)
 
     ta = theta[result.idx_a]
     ax.scatter(np.cos(ta), np.sin(ta), color=_COL_A, s=40, label="A (Carollia)",
-               zorder=3)
+               edgecolors="white", linewidths=0.4, zorder=3)
     if result.idx_b.size:
         tb = theta[result.idx_b]
         ax.scatter(np.cos(tb), np.sin(tb), color=_COL_B, s=40,
-                   label="B (Glossophaga)", zorder=3)
+                   label="B (Glossophaga)", edgecolors="white",
+                   linewidths=0.4, zorder=3)
 
     ax.set_xlim(-1.2, 1.2)
     ax.set_ylim(-1.2, 1.2)
-    ax.axhline(0, color="gray", lw=0.5)
-    ax.axvline(0, color="gray", lw=0.5)
+    ax.axhline(0, color="#cccccc", lw=0.5)
+    ax.axvline(0, color="#cccccc", lw=0.5)
     ax.set_title(f"Fases en t = {result.t[step_idx]:.2f} s")
     ax.legend(loc="upper right")
     fig.tight_layout()
-    fig.savefig(path, dpi=130)
+    fig.savefig(path)
     plt.close(fig)
     return path

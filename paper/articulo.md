@@ -27,31 +27,90 @@ crítico de sincronización simulado ($K_c \approx 1.60$) coincide con el valor 
 ($2\sigma\sqrt{2/\pi} \approx 1.596\,\sigma$), validando la implementación. El controlador
 MPC lleva $r$ a una referencia de 0.9 con un error de seguimiento (RMSE) de 0.128.
 
+Se discute de forma crítica la **idoneidad del modelo de Kuramoto** para colonias de
+murciélagos: la evidencia empírica apunta a evitación e inhibición temporal más que a
+sincronización de fase, por lo que Kuramoto se presenta como línea base y modelo de juguete,
+no como modelo mecanicista. Como extensión se conecta el problema con las **interacciones de
+orden superior** (Muolo et al., *Chaos* 2026), que capturan el jamming como un fenómeno de
+grupo y no de a pares.
+
 > **Nota de alcance.** El acoplamiento $K$ no está medido en la literatura y se trata como
 > parámetro libre; los resultados que dependen de él son un **análisis de sensibilidad**,
 > no predicciones biológicas. Llevar $r$ cerca de 1 es un **límite teórico de control**:
 > el estímulo acústico real medido en *Carollia* produce una concentración de fase de
 > 0.03–0.06, no de 1.
 
-**Palabras clave:** modelo de Kuramoto, sincronización, ecolocalización, control predictivo
-(MPC), identificación ARX, murciélagos neotropicales.
+**Palabras clave:** modelo de Kuramoto, sincronización, jamming acústico, ecolocalización,
+control predictivo (MPC), identificación ARX, interacciones de orden superior, hipergrafos,
+murciélagos neotropicales.
 
 ---
 
 ## 1. Introducción
 
-Los murciélagos que ecolocalizan emiten pulsos acústicos de forma periódica. Cuando varios
-individuos comparten un refugio o un espacio de forrajeo, sus emisiones pueden interferir
-entre sí (*jamming* acústico). La literatura reporta mayoritariamente **evitación temporal**
-—los individuos desplazan o suprimen sus llamadas para no solaparse— más que sincronización
-de fase. Modelar esta dinámica como un sistema de **osciladores de fase acoplados** permite
-estudiar, con las herramientas del modelo de Kuramoto, bajo qué condiciones una colonia se
-sincroniza, se mantiene incoherente, o puede ser llevada a un estado deseado mediante un
-estímulo externo.
+### 1.1 Contexto biológico: ecolocalización en colonias
 
-Este trabajo parte de un modelo homogéneo previo (una sola especie, $N=60$ osciladores) y
-lo generaliza a **dos subpoblaciones** con frecuencias naturales y acoplamientos distintos,
-siguiendo el Escenario 1 del planteamiento:
+La mayoría de los murciélagos (orden Chiroptera) percibe su entorno mediante
+**ecolocalización**: emiten pulsos acústicos de alta frecuencia y reconstruyen el entorno a
+partir de los ecos de retorno. Es un *sistema de sensado activo* —el animal genera la señal
+que luego escucha—, a diferencia de la visión, que depende de una fuente de luz externa.
+Cada pulso tiene una frecuencia, una duración y un ancho de banda característicos de la
+especie, y la tasa de emisión se adapta a la tarea: pulsos espaciados en fase de búsqueda,
+cada vez más rápidos en la aproximación a una presa, hasta el *buzz* terminal.
+
+Muchas especies neotropicales viven en **colonias** que comparten cuevas, troncos huecos o
+edificaciones, y forrajean en espacios comunes. Esto plantea un problema acústico: si varios
+individuos emiten pulsos en frecuencias y tiempos parecidos, las señales de unos pueden
+contaminar los ecos que otros intentan escuchar.
+
+### 1.2 Jamming acústico
+
+El **jamming acústico** (interferencia acústica) es la degradación de la capacidad de un
+murciélago para detectar e interpretar sus propios ecos a causa de las señales de otros
+individuos cercanos. Cuando el pulso de un vecino —o su eco— llega al oído de un murciélago
+en una ventana temporal y espectral solapada con su propio eco, puede **enmascararlo** y
+hacer que el animal pierda información del entorno.
+
+Frente a este problema, la literatura ha descrito varias **respuestas de evitación de
+jamming** (*jamming avoidance response*, JAR), que pueden agruparse en tres mecanismos:
+
+1. **Espectral** — desplazar la frecuencia de las llamadas lejos de la de un vecino o de un
+   estímulo interferente (Ulanovsky et al. 2004; Gillam et al. 2007).
+2. **Temporal** — desplazar o suprimir los instantes de emisión para no coincidir con las
+   llamadas de otros: emisión *antifonal* (Jarvis et al. 2010), supresión mutua de la tasa
+   de emisión (Jarvis et al. 2013; Chiu et al. 2008/2017), y desplazamiento de las llamadas
+   hacia los "valles" de un ruido modulado (Kiai et al. 2023).
+3. **De identidad de llamada** — acentuar las diferencias individuales de las señales para
+   resolver el "problema del cóctel" (*cocktail party*), es decir, hacer más distinguibles
+   las propias llamadas (Yovel y colaboradores, 2018).
+
+Es importante señalar que la existencia, generalidad y magnitud del JAR son **objeto de
+debate**. Varios estudios y modelos recientes concluyen que el jamming es un problema menos
+severo de lo que se pensaba, o no encuentran evidencia de JAR espectral en condiciones
+naturales (Beleyur y Goerlitz 2019; Mazar y Yovel 2020; estudios sobre pipistrelos en
+forrajeo). El patrón mejor sustentado no es la sincronización de fase sino, al contrario, la
+**evitación o supresión temporal** y el aumento de las diferencias entre individuos.
+
+### 1.3 El modelo de Kuramoto como marco
+
+El **modelo de Kuramoto** es el marco canónico para estudiar la sincronización de
+osciladores de fase acoplados, con aplicaciones que van de redes eléctricas a redes
+neuronales. Si interpretamos el ciclo de emisión de pulsos de cada murciélago como un
+oscilador de fase, el formalismo de Kuramoto ofrece herramientas atractivas: un **índice de
+orden** $r\in[0,1]$ que resume el grado de coordinación de toda la colonia, un **umbral de
+sincronización** analítico, y una vía natural para introducir un **control** externo (por
+ejemplo, un estímulo acústico de *playback*).
+
+Este trabajo adopta deliberadamente Kuramoto como un **modelo de juguete** y una línea base,
+con plena conciencia de sus limitaciones biológicas (que se discuten en la Sección 5). Un
+acoplamiento **atractivo** ($K>0$) representaría una tendencia a sincronizar; uno
+**repulsivo** ($K<0$) representa la evitación de solapamiento que reporta la literatura.
+
+### 1.4 Objetivos
+
+Se parte de un modelo homogéneo previo (una sola especie, $N=60$ osciladores) y se generaliza
+a **dos subpoblaciones** con frecuencias naturales y acoplamientos distintos, siguiendo el
+Escenario 1 del planteamiento:
 
 - **Subpoblación A** — *Carollia perspicillata*. Frecuencia central tomada del ritmo
   espontáneo de vocalización de la colonia, ~11 Hz, es decir $\mu_A \approx 69$ rad/s
@@ -59,9 +118,11 @@ siguiendo el Escenario 1 del planteamiento:
 - **Subpoblación B** — *Glossophaga soricina*. Sin datos multi-individuo disponibles; se
   usa $\mu_B \approx 50$ rad/s como **supuesto** para forzar heterogeneidad entre especies.
 
-El objetivo es triple: (i) validar la implementación contra la teoría de Kuramoto,
+El objetivo es cuádruple: (i) validar la implementación contra la teoría de Kuramoto,
 (ii) caracterizar el comportamiento de la colonia bajo distintos regímenes de acoplamiento,
-y (iii) demostrar un lazo de control que regule el índice de sincronización.
+(iii) demostrar un lazo de control que regule el índice de sincronización, y (iv)
+**examinar críticamente si Kuramoto es el modelo adecuado** para colonias de murciélagos y
+qué extensiones lo harían más fiel (Secciones 5 y 6).
 
 ---
 
@@ -291,7 +352,68 @@ Los resultados son internamente consistentes y reproducen las tres hipótesis pl
 La validación cuantitativa del umbral $K_c$ (teórico 1.596 vs simulado 1.600) da confianza
 en la implementación numérica.
 
-### 5.1 Limitaciones
+### 5.1 ¿Es el modelo de Kuramoto el adecuado para una colonia de murciélagos?
+
+Esta es la pregunta central que un trabajo honesto debe plantearse antes de extraer
+conclusiones biológicas. La respuesta corta es: **Kuramoto es una línea base útil pero
+biológicamente cuestionable**, y conviene exponer por qué.
+
+**Argumentos en contra (lo que dice la evidencia).**
+
+1. **El fenómeno observado no es sincronización de fase, sino evitación.** La literatura
+   sobre interacción acústica entre murciélagos reporta de forma consistente *supresión* y
+   *desplazamiento temporal* de las emisiones, no un arrastre hacia una fase común. Grupos de
+   murciélagos *suprimen* mutuamente su tasa de emisión (Jarvis et al. 2013); los molósidos
+   emiten de forma *antifonal*, alternando para no solaparse (Jarvis et al. 2010); y
+   *Carollia perspicillata* desplaza sus llamadas hacia los valles de un ruido modulado, con
+   solapamientos inferiores al 3 % —una cifra que, además, el azar ya predice con esas tasas
+   de emisión (Kiai et al. 2023). En términos de Kuramoto, esto corresponde a un acoplamiento
+   *repulsivo* ($K<0$) y a un régimen de $r$ bajo, no al régimen sincronizado que suele ser
+   el objeto de interés del modelo.
+
+2. **La interacción es por pulsos discretos, no sinusoidal continua.** El acoplamiento
+   $\sin(\theta_j-\theta_i)$ de Kuramoto supone que cada oscilador siente a los demás de
+   forma continua y suave. Pero un murciélago solo "interactúa" con otro cuando *llega* un
+   pulso: el efecto es un evento discreto (un reinicio o desplazamiento de fase), con
+   supresión a lags cortos y posible rebote después. Un modelo de **osciladores acoplados
+   por pulsos con curva de respuesta de fase** captura este mecanismo de forma mucho más
+   fiel.
+
+3. **El JAR mismo es discutido.** Modelos de sensado activo sugieren que el jamming es menos
+   severo de lo supuesto y que una respuesta espectral no ayuda tanto (Beleyur y Goerlitz
+   2019; Mazar y Yovel 2020). Si el problema que el modelo pretende explicar (la necesidad de
+   coordinarse para no interferir) es más débil de lo asumido, la motivación para un modelo
+   de sincronización se debilita en la misma medida.
+
+4. **Sin identidad individual ni emisiones simultáneas en los datos.** Las bibliotecas
+   acústicas (ChiroVox, Sonozotz) contienen individuos aislados, no coros de colonia; y el
+   único conjunto multi-individuo disponible (Kiai et al. 2023) no resuelve qué animal emitió
+   cada llamada. No existen, hoy, datos de fase entre individuos de una colonia que permitan
+   *ajustar* o *falsar* un modelo de Kuramoto de forma directa.
+
+**Argumentos a favor (por qué aun así vale la pena).**
+
+1. **Es la línea base correcta.** Para afirmar que la colonia *evita* sincronizarse hace
+   falta un modelo de referencia que describa qué pasaría si se sincronizara. Kuramoto con
+   $K<0$ provee justamente esa línea base y un lenguaje cuantitativo ($r$, $K_c$,
+   coherencia).
+
+2. **Separa claramente los regímenes.** Nuestros resultados muestran con nitidez la
+   diferencia entre sincronía intra-especie (fácil) e inter-especie (cara), un resultado
+   robusto que no depende de los detalles del acoplamiento.
+
+3. **Habilita el control.** El formalismo admite de forma natural la identificación de un
+   modelo entrada-salida y el diseño de un MPC, que puede reinterpretarse como el diseño de
+   un estímulo de *playback*.
+
+**Conclusión.** Kuramoto debe presentarse como **modelo de juguete y línea base**, no como un
+modelo mecanicista de la colonia. Las conclusiones biológicas fuertes requieren el modelo de
+osciladores acoplados por pulsos (Sección 6) y, idealmente, datos de emisión multi-individuo
+con identidad. El valor de este trabajo está en el marco cuantitativo, la validación
+numérica y el aparato de control, no en una afirmación de que los murciélagos "son
+osciladores de Kuramoto".
+
+### 5.2 Limitaciones
 
 1. **$K$ no está medido.** Todos los resultados que dependen de la magnitud o signo del
    acoplamiento son análisis de sensibilidad, no predicciones. Esta es la limitación más
@@ -310,7 +432,7 @@ en la implementación numérica.
    modelado para obtener controlabilidad; su interpretación física (qué estímulo acústico
    cambia la cohesión de la colonia) queda abierta.
 
-### 5.2 Trabajo futuro
+### 5.3 Trabajo futuro
 
 - Estimar $g_A$ y $g_B$ a partir de IPIs reales (repositorio de Kiai et al. en Zenodo,
   ChiroVox, Sonozotz) y calibrar $K_{AA}$ con los solapamientos observados.
@@ -318,10 +440,66 @@ en la implementación numérica.
   respuesta de fase, que captura el mecanismo observado (supresión y rebote).
 - Reinterpretar el MPC como el diseño de un estímulo de *playback* que desplace las fases de
   emisión, por ejemplo para medir la curva de respuesta de fase de forma experimental.
+- Incorporar **interacciones de orden superior** (Sección 6).
 
 ---
 
-## 6. Reproducibilidad
+## 6. Hacia interacciones de orden superior: el jamming como fenómeno de grupo
+
+### 6.1 Motivación
+
+Una de las limitaciones conceptuales del modelo de Kuramoto clásico es que todo el
+acoplamiento es **de a pares** (*pairwise*): la influencia que recibe el murciélago $i$ es la
+suma de contribuciones independientes de cada vecino $j$. Pero el jamming acústico es, por
+naturaleza, un **fenómeno de grupo**. El enmascaramiento que sufre un individuo no depende
+solo de cuántos vecinos emiten, sino de *cómo se combinan* sus señales en el tiempo y la
+frecuencia: dos pulsos que por separado no interferirían pueden, juntos, saturar la ventana
+de escucha. Ese es exactamente el tipo de efecto que las **interacciones de orden superior**
+—tríadas, tétradas, grupos— capturan y las de a pares no.
+
+### 6.2 Conexión con Muolo et al. (Chaos, 2026)
+
+Un trabajo reciente de Muolo et al. (2026), publicado en *Chaos: An Interdisciplinary
+Journal of Nonlinear Science*, estudia precisamente el efecto de las interacciones de orden
+superior sobre la sincronización en el modelo de Kuramoto, definido sobre **hipergrafos**.
+Su hallazgo central es que el efecto es **no monótono**: partiendo de condiciones iniciales
+incoherentes, el grado de sincronización alcanzado se **maximiza con un acoplamiento de orden
+superior pequeño pero no nulo** —las interacciones de grupo *débiles* favorecen la
+sincronización cuando se suman a las de a pares, mientras que las *fuertes* la perjudican.
+Además, bajo un presupuesto limitado de acoplamiento, una **asignación mixta** (de a pares +
+orden superior) sincroniza mejor que cualquiera de los dos tipos por separado.
+
+Este resultado es directamente relevante para nuestro problema. El modelo de Kuramoto de dos
+subpoblaciones con acoplamiento de orden superior se escribiría, para $i\in A$:
+
+$$\dot{\theta}_i = \omega_i + \frac{K}{N}\sum_{j}\sin(\theta_j-\theta_i) + \frac{K_2}{N^2}\sum_{j,k}\sin(2\theta_j-\theta_k-\theta_i) + u(t)$$
+
+donde $K_2$ es la intensidad del acoplamiento de orden superior (tríadas). La conexión con la
+biología es concreta:
+
+- El término de orden superior modela que la interferencia percibida por $i$ depende de la
+  **combinación** de las señales de $j$ y $k$, no de su suma lineal.
+- El resultado no monótono de Muolo et al. sugiere una hipótesis contrastable para la
+  colonia: **un acoplamiento de grupo débil podría estabilizar un estado de coordinación
+  parcial** (ni plena sincronía ni incoherencia total) que minimice el solapamiento sin
+  requerir que todos emitan al unísono. Esto encaja mejor con lo observado (solapamientos
+  bajos, no sincronía) que el Kuramoto puramente de a pares.
+- La idea de **asignación mixta bajo presupuesto limitado** se traduce, en el contexto de
+  control, en una pregunta de diseño: dado un estímulo acústico acotado, ¿conviene actuar
+  sobre el acoplamiento de a pares, sobre el de grupo, o sobre una mezcla?
+
+### 6.3 Plan de integración
+
+El paquete `kuramoto_bats` está estructurado para admitir esta extensión sin reescribir el
+núcleo: la función `phase_velocity` puede incorporar un término de orden superior adicional,
+y los experimentos de barrido (`sweep`, `sensitivity`) pueden reutilizarse para barrer $K_2$.
+Reproducir el resultado no monótono de Muolo et al. en nuestro sistema de dos subpoblaciones,
+y luego interpretarlo en clave de evitación de jamming, es la continuación natural de este
+trabajo y el principal puente con la literatura de dinámica no lineal.
+
+---
+
+## 7. Reproducibilidad
 
 Todo el código está en el paquete `kuramoto_bats/`. El pipeline completo se regenera con:
 
@@ -337,6 +515,16 @@ de forma interactiva. Los valores numéricos reportados provienen de la corrida 
 
 ## Referencias
 
+**Dinámica no lineal y sincronización**
+
+- Kuramoto Y. 1975. Self-entrainment of a population of coupled non-linear oscillators.
+  *International Symposium on Mathematical Problems in Theoretical Physics.*
+- Muolo R, et al. 2026. When higher-order interactions enhance synchronization: the case of
+  the Kuramoto model on random hypergraphs. *Chaos: An Interdisciplinary Journal of Nonlinear
+  Science* 36(11):113106. doi:10.1063/5.0354134. (Preprint: arXiv:2508.10992.)
+
+**Ecolocalización, jamming y evitación**
+
 - Kiai A, Clemens J, Kössl M, Poeppel D, Hechavarría J. 2023. Flexible control of vocal
   timing in *Carollia perspicillata* bats enables escape from acoustic interference.
   *Communications Biology* 6:1153. doi:10.1038/s42003-023-05507-5.
@@ -344,11 +532,22 @@ de forma interactiva. Los valores numéricos reportados provienen de la corrida 
   mutual suppression of pulse emissions. *Frontiers in Physiology* 4:140.
 - Jarvis J, Bohn KM, Tressler J, Smotherman M. 2010. A mechanism for antiphonal echolocation
   by free-tailed bats. *Animal Behaviour* 79:787–796.
+- Chiu C, Xian W, Moss CF. 2008. Flying in silence: echolocating bats cease vocalizing to
+  avoid sonar jamming. *PNAS* 105(35):13116–13121.
+- Ulanovsky N, Fenton MB, Tsoar A, Korine C. 2004. Dynamics of jamming avoidance in
+  echolocating bats. *Proceedings of the Royal Society B* 271:1467–1475.
+- Gillam EH, Ulanovsky N, McCracken GF. 2007. Rapid jamming avoidance in biosonar.
+  *Proceedings of the Royal Society B* 274:651–660.
 - Beleyur T, Goerlitz HR. 2019. Modeling active sensing reveals echo detection even in large
   groups of bats. *PNAS* 116(52):26662–26668.
-- Görföl et al. 2022. ChiroVox: a public library of bat calls. *PeerJ* 10:e12445.
-- Kuramoto Y. 1975. Self-entrainment of a population of coupled non-linear oscillators.
-  *International Symposium on Mathematical Problems in Theoretical Physics.*
+- Mazar O, Yovel Y. 2020. A sensorimotor model shows why a spectral jamming avoidance
+  response does not help bats deal with jamming. *eLife* 9:e55539.
+
+**Datos y bibliotecas acústicas**
+
+- Görföl T, et al. 2022. ChiroVox: a public library of bat calls. *PeerJ* 10:e12445.
 
 *(Las referencias biológicas provienen del borrador de trabajo del proyecto; verificar
-autores y formato antes de una publicación formal.)*
+autores, años y formato antes de una publicación formal. La referencia de Muolo et al. se
+verificó contra el registro de arXiv y el DOI de Chaos; confirmar la lista completa de
+autores en la versión publicada.)*

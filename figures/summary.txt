@@ -1,4 +1,4 @@
-RESUMEN DE RESULTADOS  (modo=full, tiempo=430.8s)
+RESUMEN DE RESULTADOS  (modo=full, tiempo=460.3s)
 ======================================================================
 
 1. MODELO A
