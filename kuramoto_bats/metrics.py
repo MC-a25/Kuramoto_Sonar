@@ -49,6 +49,21 @@ def order_parameter_complex(theta_subset: np.ndarray) -> np.ndarray:
     return np.mean(np.exp(1j * theta_subset), axis=1)
 
 
+def daido_order_parameter(theta_subset: np.ndarray) -> np.ndarray:
+    """Parametro de orden de Kuramoto-Daido R2(t) = |<exp(2 i theta)>|.
+
+    Sirve para detectar estados de DOS CLUSTERES: si el sistema se separa en
+    dos grupos de fase opuestos, R (primer armonico) es bajo pero R2 (segundo
+    armonico) es alto. Es la metrica que usan Muolo et al. (Chaos 2026) para
+    distinguir incoherencia genuina de agrupamiento en dos clusteres.
+    """
+    if theta_subset.ndim == 1:
+        theta_subset = theta_subset[:, None]
+    if theta_subset.shape[1] == 0:
+        return np.zeros(theta_subset.shape[0])
+    return np.abs(np.mean(np.exp(2j * theta_subset), axis=1))
+
+
 def compute_all(result: SimResult) -> dict:
     """Calcula r, r_A, r_B, psi_A, psi_B y coherencia entre especies.
 

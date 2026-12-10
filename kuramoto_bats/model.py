@@ -62,6 +62,8 @@ def phase_velocity(
     k_bb: float,
     k_ab: float,
     k_ba: float,
+    k2_aa: float = 0.0,
+    k2_bb: float = 0.0,
     u_t: float = 0.0,
     forcing_F: float = 0.0,
     forcing_Omega: float = 0.0,
@@ -98,15 +100,27 @@ def phase_velocity(
     z_a = _mean_field(theta_a)
     z_b = _mean_field(theta_b)
 
-    # (K/N) sum_j sin(theta_j - theta_i) = K * Im(z * exp(-i theta_i))
+    # Acoplamiento de a pares (dos cuerpos):
+    #   (K/N) sum_j sin(theta_j - theta_i) = K * Im(z * exp(-i theta_i))
+    # Acoplamiento de orden superior (tres cuerpos), forma (1,1,-2):
+    #   (K2/N^2) sum_{k,l} sin(theta_k + theta_l - 2 theta_i)
+    #     = K2 * Im( z^2 * exp(-2i theta_i) )
+    # Esta identidad es exacta para una subpoblacion global y coincide con la
+    # Eq. (C2) de Muolo, Nakao y Coraggio (Chaos 2026).
     if idx_a.size > 0:
         intra_a = k_aa_eff * np.imag(z_a * np.exp(-1j * theta[idx_a]))
         inter_a = k_ab_eff * np.imag(z_b * np.exp(-1j * theta[idx_a]))
         dtheta[idx_a] += intra_a + inter_a
+        if k2_aa != 0.0:
+            ho_a = k2_aa * np.imag(z_a ** 2 * np.exp(-2j * theta[idx_a]))
+            dtheta[idx_a] += ho_a
     if idx_b.size > 0:
         intra_b = k_bb_eff * np.imag(z_b * np.exp(-1j * theta[idx_b]))
         inter_b = k_ba_eff * np.imag(z_a * np.exp(-1j * theta[idx_b]))
         dtheta[idx_b] += intra_b + inter_b
+        if k2_bb != 0.0:
+            ho_b = k2_bb * np.imag(z_b ** 2 * np.exp(-2j * theta[idx_b]))
+            dtheta[idx_b] += ho_b
 
     # Control aditivo comun (solo si se pide explicitamente).
     if control_mode == "additive" and u_t != 0.0:
@@ -174,6 +188,8 @@ def simulate(
 
     cp = config.coupling
     k_aa, k_bb, k_ab, k_ba = cp.k_aa, cp.k_bb, cp.k_ab, cp.k_ba
+    k2_aa = getattr(cp, "k2_aa", 0.0)
+    k2_bb = getattr(cp, "k2_bb", 0.0)
 
     fp = config.forcing
     F = fp.F if fp.enabled else 0.0
@@ -189,6 +205,7 @@ def simulate(
 
     def deriv(th, u_t, tt):
         return phase_velocity(th, omega, idx_a, idx_b, k_aa, k_bb, k_ab, k_ba,
+                              k2_aa=k2_aa, k2_bb=k2_bb,
                               u_t=u_t, forcing_F=F, forcing_Omega=Omega, t=tt,
                               control_mode=control_mode)
 

@@ -233,3 +233,30 @@ def plot_phase_snapshot(result, step_idx: int, path: str):
     fig.savefig(path)
     plt.close(fig)
     return path
+
+
+def plot_higher_order(sweep: dict, path: str):
+    """R y R2 frente a K2 (tres cuerpos): efecto no monotono y dos clusteres."""
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    ax.errorbar(sweep["k2"], sweep["r_mean"], yerr=sweep["r_std"],
+                fmt="o-", color=_COL_TOT, capsize=3,
+                label="R (orden de Kuramoto)")
+    ax.plot(sweep["k2"], sweep["r2_mean"], "s--", color=_COL_B,
+            label="$R_2$ (Kuramoto-Daido)")
+
+    # Marcar el K2 optimo (maximo de R) y el valor en K2 = 0.
+    k2_opt = sweep["k2_opt"]
+    ax.axvline(k2_opt, color=_COL_ACCENT, ls=":", lw=1.3,
+               label=f"$K_2$ optimo = {k2_opt:.3f}")
+    ax.axvline(0.0, color="#aaaaaa", ls="-", lw=0.8)
+
+    ax.set_xlabel("acoplamiento de tres cuerpos $K_2$")
+    ax.set_ylabel("valor estacionario")
+    ax.set_title(f"Efecto no monotono del orden superior  ($K_1={sweep['k1']}$, "
+                 f"inicio incoherente)")
+    ax.set_ylim(-0.02, 1.02)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path

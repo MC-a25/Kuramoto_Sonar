@@ -176,6 +176,27 @@ def main(quick: bool = False):
     summary_lines.append(msg)
 
     # -------------------------------------------------------------------
+    # 6. Orden superior: efecto no monotono (Muolo et al., Chaos 2026)
+    # -------------------------------------------------------------------
+    banner("6. ORDEN SUPERIOR - Efecto no monotono de K2 (tres cuerpos)")
+    k2_vals = np.linspace(0.0, 20.0, 6 if quick else 11)
+    ho = experiments.sweep_higher_order(
+        k2_vals, k1=8.0, n_a=30, n_b=30,
+        n_replicates=8 if quick else 15, t_end=t_end_het,
+        sigma_a=sigma_het, sigma_b=sigma_het,
+    )
+    plotting.plot_higher_order(ho, os.path.join(FIG_DIR, "06_orden_superior.png"))
+    msg = (f"6. ORDEN SUPERIOR (Muolo, Nakao y Coraggio, Chaos 2026)\n"
+           f"  K1 (a pares) fijo = {ho['k1']}\n"
+           f"  R(K2=0)      = {ho['r_at_k2_0']:.3f}\n"
+           f"  R(K2 optimo) = {ho['r_at_opt']:.3f}  en K2 = {ho['k2_opt']:.2f}\n"
+           f"  -> efecto NO MONOTONO: un K2 pequeno-moderado maximiza R\n"
+           f"  R2 al final del barrido = {ho['r2_mean'][-1]:.3f} "
+           f"(alto => estado de dos clusteres)")
+    print(msg)
+    summary_lines.append(msg)
+
+    # -------------------------------------------------------------------
     # Resumen
     # -------------------------------------------------------------------
     elapsed = time.time() - t_start

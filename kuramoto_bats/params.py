@@ -81,17 +81,26 @@ class SubpopulationParams:
 
 @dataclass
 class CouplingParams:
-    """Acoplamientos K_AA, K_BB (intra) y K_AB, K_BA (inter).
+    """Acoplamientos de a pares K_AA, K_BB (intra) y K_AB, K_BA (inter),
+    mas acoplamiento de orden superior (tres cuerpos) K2_AA, K2_BB (intra).
 
     Convencion de signo (seccion 4 del borrador):
       K > 0  -> atraccion (sincronizacion)
       K < 0  -> repulsion (evitacion de solapamiento; lo que reporta la literatura)
+
+    Terminos de orden superior (seccion 6; Muolo, Nakao y Coraggio, Chaos 2026):
+      El termino de tres cuerpos tiene la forma sin(theta_k + theta_l - 2 theta_j),
+      la interaccion (1,1,-2) que emerge por reduccion de fase (Leon et al. 2024).
+      K2_AA, K2_BB son las intensidades de tres cuerpos DENTRO de cada especie.
+      Por defecto 0 (modelo puramente de a pares, como en las secciones 1-5).
     """
 
     k_aa: float
     k_bb: float
     k_ab: float
     k_ba: float
+    k2_aa: float = 0.0   # tres cuerpos intra-A (0 = sin orden superior)
+    k2_bb: float = 0.0   # tres cuerpos intra-B
     label: str = ""   # p.ej. "S2: evitacion"
 
 

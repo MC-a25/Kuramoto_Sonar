@@ -6,6 +6,8 @@ Experimentos de alto nivel (seccion 6 y 11 del borrador).
 - scenario_comparison: compara r, r_A, r_B y coherencia en S0-S3.
 - sensitivity_kab    : sensibilidad del sistema a K_AB (acoplamiento entre especies).
 - sensitivity_n      : sensibilidad al tamano N (efecto de tamano finito).
+- sweep_higher_order : barrido de K2 (tres cuerpos) reproduciendo el efecto no
+                       monotono de Muolo, Nakao y Coraggio (Chaos 2026).
 """
 
 from __future__ import annotations
@@ -248,4 +250,93 @@ def sensitivity_n(
         "n": np.array(n_values),
         "r_ss_mean": r_ss_mean,
         "r_ss_std": r_ss_std,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Orden superior: barrido de K2 (tres cuerpos) -> efecto no monotono
+# ---------------------------------------------------------------------------
+
+def sweep_higher_order(
+    k2_values: Iterable[float],
+    k1: float = 0.15,
+    n_a: int = 30,
+    n_b: int = 30,
+    n_replicates: int = 30,
+    dt: float = 0.001,
+    t_end: float = 5.0,
+    base_seed: int = 0,
+    sigma_a: float = 6.0,
+    sigma_b: float = 6.0,
+    incoherent_start: bool = True,
+) -> dict:
+    """Barre el acoplamiento de tres cuerpos K2 intra-especie y mide R y R2.
+
+    Reproduce, en el sistema de dos subpoblaciones, el experimento central de
+    Muolo, Nakao y Coraggio (Chaos 2026): partiendo de condiciones incoherentes,
+    el indice de orden R deberia tener un maximo para un K2 pequeno pero NO nulo
+    (efecto no monotono), mientras que R2 (Kuramoto-Daido) delata la aparicion de
+    estados de dos clusteres cuando K2 es grande.
+
+    El acoplamiento de a pares intra (k1) se fija (atractivo) y solo se varia K2.
+    El inter-especie se deja en 0 para aislar el efecto de orden superior.
+
+    Parameters
+    ----------
+    k2_values : iterable de float
+        Valores del acoplamiento de tres cuerpos a barrer.
+    k1 : float
+        Acoplamiento de a pares intra-especie (K_AA = K_BB = k1), fijo.
+    incoherent_start : bool
+        Si True (por defecto), fases iniciales U[0, 2pi) (incoherente), como en
+        el panel derecho de la Fig. 3 de Muolo et al.
+
+    Returns
+    -------
+    dict con k2, r_mean, r_std, r2_mean (R y R2 estacionarios y su dispersion).
+    """
+    k2_values = np.asarray(list(k2_values), dtype=float)
+    r_mean = np.zeros_like(k2_values)
+    r_std = np.zeros_like(k2_values)
+    r2_mean = np.zeros_like(k2_values)
+
+    rng_master = np.random.default_rng(base_seed)
+    seeds = rng_master.integers(0, 2 ** 31 - 1, size=n_replicates)
+
+    for i, k2 in enumerate(k2_values):
+        coupling = CouplingParams(
+            k_aa=k1, k_bb=k1, k_ab=0.0, k_ba=0.0,
+            k2_aa=float(k2), k2_bb=float(k2),
+            label=f"K2={k2:.3f}",
+        )
+        r_ss_reps = []
+        r2_ss_reps = []
+        for s in seeds:
+            cfg = heterogeneous_config(
+                n_a=n_a, n_b=n_b, coupling=coupling,
+                sigma_a=sigma_a, sigma_b=sigma_b, dt=dt, t_end=t_end,
+                seed=int(s),
+            )
+            res = simulate(cfg)
+            r = metrics.order_parameter(res.theta)
+            r2 = metrics.daido_order_parameter(res.theta)
+            r_ss_reps.append(metrics.steady_state_value(r))
+            r2_ss_reps.append(metrics.steady_state_value(r2))
+        r_mean[i] = np.mean(r_ss_reps)
+        r_std[i] = np.std(r_ss_reps)
+        r2_mean[i] = np.mean(r2_ss_reps)
+
+    # Localizar el K2 que maximiza R (deberia ser > 0 si hay efecto no monotono).
+    i_max = int(np.argmax(r_mean))
+    k2_opt = float(k2_values[i_max])
+
+    return {
+        "k2": k2_values,
+        "r_mean": r_mean,
+        "r_std": r_std,
+        "r2_mean": r2_mean,
+        "k1": k1,
+        "k2_opt": k2_opt,
+        "r_at_k2_0": float(r_mean[0]) if k2_values[0] == 0 else float("nan"),
+        "r_at_opt": float(r_mean[i_max]),
     }

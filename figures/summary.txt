@@ -1,4 +1,4 @@
-RESUMEN DE RESULTADOS  (modo=full, tiempo=460.3s)
+RESUMEN DE RESULTADOS  (modo=full, tiempo=587.0s)
 ======================================================================
 
 1. MODELO A
@@ -27,3 +27,10 @@ K_c simulado (r>0.3) ~ 1.600
   r final = 0.902
   RMSE seguimiento = 0.1281
   esfuerzo de control int(u^2)dt = 46.301
+
+6. ORDEN SUPERIOR (Muolo, Nakao y Coraggio, Chaos 2026)
+  K1 (a pares) fijo = 8.0
+  R(K2=0)      = 0.270
+  R(K2 optimo) = 0.594  en K2 = 10.00
+  -> efecto NO MONOTONO: un K2 pequeno-moderado maximiza R
+  R2 al final del barrido = 0.587 (alto => estado de dos clusteres)

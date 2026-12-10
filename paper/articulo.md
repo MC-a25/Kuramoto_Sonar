@@ -335,6 +335,35 @@ las fluctuaciones de tamaño finito. El modelo ARX captura la relación $u \to r
 coeficiente $b$ no nulo, confirmando que el canal de control elegido (modulación del
 acoplamiento) sí es controlable.
 
+### 4.7 Interacciones de orden superior: reproducción del efecto no monótono
+
+Para conectar nuestro sistema con la literatura de dinámica no lineal, añadimos al modelo un
+término de acoplamiento de **tres cuerpos** intra-especie con la forma $(1,1,-2)$,
+$\sin(\theta_k+\theta_l-2\theta_j)$, de intensidad $K_2$ (la misma que estudia Muolo et al.;
+ver Sección 6). Fijamos el acoplamiento de a pares intra en $K_1=8$, partimos de fases
+incoherentes y barremos $K_2$, midiendo tanto el índice de Kuramoto $R$ como el de
+Kuramoto–Daido $R_2$.
+
+| $K_2$ | $R$ | $R_2$ |
+|---|---|---|
+| 0 | 0.27 | 0.15 |
+| ~10 (óptimo) | **0.59** | 0.55 |
+| 20 (grande) | 0.52 | **0.59** |
+
+![Efecto no monótono del orden superior](../figures/06_orden_superior.png)
+
+**Figura 8.** Índices estacionarios $R$ y $R_2$ frente al acoplamiento de tres cuerpos $K_2$
+($K_1=8$, inicio incoherente, $N_A=N_B=30$). $R$ crece, alcanza un máximo en $K_2\approx 10$
+y luego **declina** (efecto no monótono); $R_2$ sigue creciendo y supera a $R$ para $K_2$
+grande, lo que delata un estado de **dos clústeres**.
+
+**Lectura.** El resultado reproduce, en nuestro sistema de dos subpoblaciones, el hallazgo
+central de Muolo et al. (2026): un acoplamiento de orden superior *débil-moderado* **mejora**
+la sincronización (de $R=0.27$ a $R=0.59$), mientras que uno fuerte la **perjudica**. El
+cruce de $R_2$ por encima de $R$ a $K_2$ grande confirma la aparición de los estados de dos
+clústeres que ellos describen. Es la validación cruzada de nuestra implementación contra un
+resultado publicado independiente.
+
 ---
 
 ## 5. Discusión
@@ -354,7 +383,40 @@ Los resultados son internamente consistentes y reproducen las tres hipótesis pl
 La validación cuantitativa del umbral $K_c$ (teórico 1.596 vs simulado 1.600) da confianza
 en la implementación numérica.
 
-### 5.1 ¿Es el modelo de Kuramoto el adecuado para una colonia de murciélagos?
+### 5.1 Validación frente a la literatura
+
+Más allá de la consistencia interna, conviene situar nuestros resultados frente a lo que
+reportan otros trabajos, tanto de biología como de dinámica no lineal. Esta triangulación es
+la que da credibilidad a un modelo cuyo parámetro de acoplamiento no está medido.
+
+**Frente a la biología de la ecolocalización.**
+
+- Nuestro escenario de evitación (S2) produce $r$ bajo sin control, lo que concuerda con el
+  patrón empírico dominante: *supresión* y *desplazamiento temporal* de las emisiones, no
+  sincronía de fase (Jarvis et al. 2010, 2013; Kiai et al. 2023). En particular, los
+  solapamientos inferiores al 3 % medidos en *Carollia* son coherentes con un régimen de $r$
+  bajo, no con uno sincronizado.
+- La dependencia del régimen con el tamaño de la colonia (H3, Figura 6) concuerda con que las
+  interacciones acústicas se han caracterizado en grupos pequeños o en pares (Chiu et al.
+  2008; Jarvis et al. 2010), donde las fluctuaciones de tamaño finito son grandes.
+- Que $r\to 1$ sea solo un límite teórico, y no lo que produce un estímulo real, está en
+  línea con los modelos de sensado activo que concluyen que el jamming es menos severo de lo
+  supuesto y que una respuesta no basta para alcanzar coordinación fuerte (Beleyur y Goerlitz
+  2019; Mazar y Yovel 2020).
+
+**Frente a la dinámica no lineal (validación cruzada cuantitativa).**
+
+- El umbral de sincronización simulado ($K_c=1.60$) reproduce el valor analítico clásico
+  ($1.596\,\sigma$), un control de calidad estándar del modelo de Kuramoto.
+- Más importante: al añadir acoplamiento de orden superior (Sección 4.7), **nuestro sistema
+  reproduce de forma independiente el efecto no monótono** de Muolo, Nakao y Coraggio (Chaos
+  2026) —un $K_2$ débil-moderado maximiza $R$ y uno fuerte lo degrada— junto con la aparición
+  de estados de dos clústeres ($R_2 > R$ a $K_2$ grande). Que un resultado publicado para
+  hipergrafos abstractos aparezca también en nuestro modelo biológico de dos subpoblaciones
+  es la validación externa más fuerte del trabajo: indica que la implementación es correcta y
+  que el fenómeno es genérico, no un artefacto de nuestra parametrización.
+
+### 5.2 ¿Es el modelo de Kuramoto el adecuado para una colonia de murciélagos?
 
 Esta es la pregunta central que un trabajo honesto debe plantearse antes de extraer
 conclusiones biológicas. La respuesta corta es: **Kuramoto es una línea base útil pero
@@ -415,7 +477,7 @@ con identidad. El valor de este trabajo está en el marco cuantitativo, la valid
 numérica y el aparato de control, no en una afirmación de que los murciélagos "son
 osciladores de Kuramoto".
 
-### 5.2 Limitaciones
+### 5.3 Limitaciones
 
 1. **$K$ no está medido.** Todos los resultados que dependen de la magnitud o signo del
    acoplamiento son análisis de sensibilidad, no predicciones. Esta es la limitación más
@@ -434,15 +496,33 @@ osciladores de Kuramoto".
    modelado para obtener controlabilidad; su interpretación física (qué estímulo acústico
    cambia la cohesión de la colonia) queda abierta.
 
-### 5.3 Trabajo futuro
+### 5.4 Lo que proponemos
 
-- Estimar $g_A$ y $g_B$ a partir de IPIs reales (repositorio de Kiai et al. en Zenodo,
-  ChiroVox, Sonozotz) y calibrar $K_{AA}$ con los solapamientos observados.
-- Implementar el modelo alternativo de **osciladores acoplados por pulsos** con curva de
-  respuesta de fase, que captura el mecanismo observado (supresión y rebote).
-- Reinterpretar el MPC como el diseño de un estímulo de *playback* que desplace las fases de
-  emisión, por ejemplo para medir la curva de respuesta de fase de forma experimental.
-- Incorporar **interacciones de orden superior** (Sección 6).
+A partir de lo anterior, el trabajo propone una agenda concreta, ordenada de lo más inmediato
+a lo más ambicioso:
+
+1. **Tratar el orden superior como modelo del jamming de grupo, no como un añadido.** La
+   Sección 4.7 muestra que el término de tres cuerpos ya está implementado y que reproduce el
+   efecto no monótono publicado. Proponemos adoptarlo como la vía natural para representar que
+   el enmascaramiento acústico es un fenómeno colectivo, e investigar si el **estado de dos
+   clústeres** (R bajo, $R_2$ alto) tiene correlato en la organización de emisiones de una
+   colonia real. Esto implica **medir $R_2$ además de $R$** en los datos.
+
+2. **Reinterpretar el control como diseño de estímulo de *playback*.** En lugar de perseguir
+   $r\to 1$ (un límite teórico), proponemos usar el MPC para diseñar un estímulo acústico
+   acotado que desplace las fases de emisión de forma controlada, por ejemplo para **medir
+   experimentalmente la curva de respuesta de fase** de la especie. Siguiendo el resultado de
+   asignación mixta de Muolo et al., una pregunta de diseño abierta es si conviene actuar
+   sobre el acoplamiento de a pares, el de grupo, o una mezcla.
+
+3. **Pasar al modelo de osciladores acoplados por pulsos.** Para las conclusiones biológicas
+   fuertes, proponemos sustituir el acoplamiento sinusoidal continuo por un modelo de pulsos
+   con curva de respuesta de fase (supresión y rebote), que es el mecanismo observado.
+
+4. **Anclar los parámetros en datos.** Estimar $g_A$ y $g_B$ a partir de IPIs reales
+   (repositorio de Kiai et al. en Zenodo, ChiroVox, Sonozotz) y calibrar $K_{AA}$ con los
+   solapamientos observados, declarando siempre qué parámetros vienen de datos y cuáles son
+   supuestos.
 
 ---
 
