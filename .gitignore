@@ -1,0 +1,9 @@
+# Entorno virtual y caches
+.venv/
+.mplcache/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Las figuras se regeneran con run_all.py (descomenta si no quieres versionarlas)
+# figures/

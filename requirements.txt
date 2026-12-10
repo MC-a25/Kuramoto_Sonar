@@ -1,0 +1,12 @@
+numpy>=2.0
+scipy>=1.13
+matplotlib>=3.8
+
+# Solo para ejecutar el notebook (opcional):
+jupyter>=1.0
+nbconvert>=7.0
+ipykernel>=6.0
+
+# Solo para regenerar el PDF del articulo (opcional):
+reportlab>=4.0
+markdown>=3.5

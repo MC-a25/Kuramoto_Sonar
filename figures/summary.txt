@@ -1,0 +1,29 @@
+RESUMEN DE RESULTADOS  (modo=full, tiempo=430.8s)
+======================================================================
+
+1. MODELO A
+K_c teorico = 1.596 (= 1.596*sigma, sigma=1.0)
+K_c simulado (r>0.3) ~ 1.600
+
+2. ESCENARIOS S0-S3 (valores estacionarios)
+  S0  [S0: independencia]: r=0.112  r_A=0.160  r_B=0.169  coh_AB=0.076
+  S1  [S1: atraccion general]: r=0.588  r_A=0.908  r_B=0.909  coh_AB=0.209
+  S2  [S2: evitacion (caso base)]: r=0.048  r_A=0.073  r_B=0.075  coh_AB=0.180
+  S3  [S3: mixto (atrae intra, repele inter)]: r=0.579  r_A=0.908  r_B=0.908  coh_AB=0.202
+
+3. CASO BASE S2
+  r_A ss = 0.073 +/- 0.019
+  r_B ss = 0.071 +/- 0.018
+
+4. SENSIBILIDAD A N (H3: N pequeno -> mas dispersion)
+  N=  5:  r_ss=0.120  std=0.024
+  N= 10:  r_ss=0.083  std=0.017
+  N= 25:  r_ss=0.052  std=0.010
+  N= 50:  r_ss=0.036  std=0.007
+
+5. CONTROL MPC (reporte: Np=25, Q=80, R=0.01, u in [-2,2])
+  ARX: a=0.9962  b=0.0013  c=0.0010  R2=1.000
+  referencia r_ref = 0.9
+  r final = 0.902
+  RMSE seguimiento = 0.1281
+  esfuerzo de control int(u^2)dt = 46.301
