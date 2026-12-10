@@ -24,16 +24,8 @@ kuramoto_bats/          Paquete Python con el modelo
 
 run_all.py              Pipeline completo -> genera todas las figuras en figures/
 workshop_kuramoto_murcielagos.ipynb   Notebook para presentar paso a paso
-paper/
-├── articulo.md         Documento en formato artículo con todos los resultados
-├── articulo.pdf        Versión PDF (figuras embebidas)
-└── build_pdf.py        Regenera el PDF desde el Markdown
 requirements.txt
 ```
-
-El **artículo completo** (resumen, modelo, metodología, resultados con figuras,
-discusión y limitaciones) está en [`paper/articulo.md`](paper/articulo.md) y en
-[`paper/articulo.pdf`](paper/articulo.pdf).
 
 ---
 

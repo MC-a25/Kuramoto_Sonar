@@ -7,3 +7,10 @@ __pycache__/
 
 # Las figuras se regeneran con run_all.py (descomenta si no quieres versionarlas)
 # figures/
+
+# El articulo no se versiona en el repo (se entrega aparte)
+paper/
+
+# Herramientas locales (p.ej. tectonic para compilar el .tex)
+.tools/
+.kiro/
