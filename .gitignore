@@ -14,3 +14,12 @@ paper/
 # Herramientas locales (p.ej. tectonic para compilar el .tex)
 .tools/
 .kiro/
+# Artefactos de compilacion LaTeX (Overleaf los regenera)
+*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
